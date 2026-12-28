@@ -24,19 +24,19 @@ Architectural decisions for this repository, with context, alternatives consider
 
 **Context**: a reproducible DevX environment is the whole point; "latest" drifts.
 
-**Decision**: every tool version is pinned in `Containerfile` `ARG`s (`PI_VERSION=1.12.0`, `NODE_VERSION=26.15.1`, `GH_VERSION=2.108.0`, `GO_VERSION=1.27.5`, `RUST_VERSION=1.101.0`, `PLUMBER_VERSION=0.7.40`), overridable with `--build-arg`.
+**Decision**: every tool version is pinned in `Containerfile` `ARG`s (`PI_VERSION=1.12.0`, `NODE_VERSION=26.15.1`, `GH_VERSION=2.108.0`, `GO_VERSION=1.27.5`, `RUST_VERSION=stable`, `PLUMBER_VERSION=0.7.40`), overridable with `--build-arg`. Rust is the deliberate exception: it tracks the `stable` toolchain instead of a fixed version.
 
-**Trade-offs**: updates require a deliberate rebuild, which is the desired behavior.
+**Trade-offs**: updates require a deliberate rebuild, which is the desired behavior; the `stable` exception means Rust drifts with upstream releases on every rebuild.
 
 ## 4. mise for all toolchains, including Rust
 
 **Context**: need precise, reproducible versions for several unrelated tools.
 
-**Decision**: [mise](https://mise.jdx.dev) installs and pins node, pi, gh, go, Rust and plumber, exposing shims in `~/.local/share/mise/shims`; `PATH` is ordered mise shims first. Rust is installed via `mise use -g rust@${RUST_VERSION}` — mise's Rust backend delegates to rustup internally, so `cargo`/`rustc` semantics (CARGO_HOME, RUSTUP_HOME, rustup toolchains) stay intact while the version is pinned alongside the other tools.
+**Decision**: [mise](https://mise.jdx.dev) installs and pins node, pi, gh, go, Rust and plumber, exposing shims in `~/.local/share/mise/shims`; `PATH` is ordered mise shims first. Rust is installed via `mise use -g rust@${RUST_VERSION}` — mise's Rust backend delegates to rustup internally, so `cargo`/`rustc` semantics (CARGO_HOME, RUSTUP_HOME, rustup toolchains) stay intact while Rust follows the `stable` release alongside the other pinned tools.
 
 **Alternatives**: the official `rustup` script with `.cargo/bin` ahead of the mise shims in `PATH` (the original approach, replaced to keep a single toolchain manager and a single pinning mechanism); asdf (one more layer with no advantage here).
 
-**Trade-offs**: Rust version pinning now lives with everything else in the `Containerfile` `ARG`s; the only cost is that `rustup` itself is not separately pinned, which is fine since mise pins the toolchain.
+**Trade-offs**: Rust version tracking lives with everything else in the `Containerfile` `ARG`s (`stable`); the only cost is that `rustup` itself is not separately pinned, which is fine since mise pins the toolchain.
 
 ## 5. Extensions seeded outside `~/.pi` (`/opt/pi-seed`)
 

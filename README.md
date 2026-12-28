@@ -22,16 +22,16 @@ The host project workspace is mounted into the container (`:Z`), and pi/cargo/ru
 
 | File | Role |
 |---|---|
-| `Containerfile` | Fedora 45 image with pi 1.12.0 and mise (node 26.15.1, gh 2.108.0, go 1.27.5, rust 1.101.0, plumber 0.7.40), with pi extensions pre-installed in `/opt/pi-seed` |
+| `Containerfile` | Fedora 45 image with pi 1.12.0 and mise (node 26.15.1, gh 2.108.0, go 1.27.5, rust stable, plumber 0.7.40), with pi extensions pre-installed in `/opt/pi-seed` |
 | `pi-box` | Bash wrapper: runs the image via rootless Podman, mounts the workspace + persistent volumes, handles secrets, offers a shell mode |
 | `AGENTS.md` | Guidance for AI coding agents working in this repo |
 | `docs/DECISIONS.md` | Architecture decisions and their rationale |
 
 ## Toolchain management
 
-All toolchains in the image are managed by [mise](https://mise.jdx.dev): node, pi, gh, go, Rust and plumber are installed at pinned versions and exposed through shims in `~/.local/share/mise/shims` (regenerated with `mise reshim`). This gives a precise, reproducible DevX environment: every tool has an exact version, independent of the Fedora system packages.
+All toolchains in the image are managed by [mise](https://mise.jdx.dev): node, pi, gh, go, Rust and plumber are installed at pinned versions (Rust tracks the `stable` release) and exposed through shims in `~/.local/share/mise/shims` (regenerated with `mise reshim`). This gives a precise, reproducible DevX environment: every tool has an exact version, independent of the Fedora system packages.
 
-Rust is installed through mise as well (`mise use -g rust@1.101.0`); mise's Rust backend uses rustup internally, so `cargo`, `rustc` and `rustup` behave exactly as with the official rustup story. The `Containerfile` sets a fixed `PATH` order — mise shims first, then `/home/agent/.local/bin`, then `/home/agent/.cargo/bin`.
+Rust is installed through mise as well (`mise use -g rust@stable`); mise's Rust backend uses rustup internally, so `cargo`, `rustc` and `rustup` behave exactly as with the official rustup story. The `Containerfile` sets a fixed `PATH` order — mise shims first, then `/home/agent/.local/bin`, then `/home/agent/.cargo/bin`.
 
 Result: `node`, `pi`, `gh`, `go`, `plumber`, `cargo`, `rustc` and `rustup` all come from mise.
 
