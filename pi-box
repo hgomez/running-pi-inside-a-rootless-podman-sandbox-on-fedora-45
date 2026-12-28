@@ -97,7 +97,7 @@ if [ ! -d "${mise_shims}" ] || [ -z "$(ls -A "${mise_shims}" 2>/dev/null || true
 fi
 
 # Normalize and explicitly verify PATH
-export PATH="/home/agent/.cargo/bin:${mise_shims}:/home/agent/.local/bin:${PATH}"
+export PATH="${mise_shims}:/home/agent/.local/bin:/home/agent/.cargo/bin:${PATH}"
 
 for required_dir in "/home/agent/.local/bin" "${mise_shims}"; do
   case ":${PATH}:" in

@@ -39,8 +39,8 @@ Image name is `localhost/pi-sandbox:fedora` by default; override with `PI_SANDBO
 ## Conventions
 
 - **Language**: all documentation in English.
-- **Version pinning**: tool versions live in `Containerfile` `ARG`s (`PI_VERSION`, `NODE_VERSION`, `GH_VERSION`, `GO_VERSION`, `PLUMBER_VERSION`). Bump via `--build-arg`, never edit ad hoc.
-- **Toolchains**: mise manages node/pi/gh/go/plumber; Rust is managed by rustup and takes precedence in `PATH` (`/home/agent/.cargo/bin` first, then mise shims). Keep that ordering.
+- **Version pinning**: tool versions live in `Containerfile` `ARG`s (`PI_VERSION`, `NODE_VERSION`, `GH_VERSION`, `GO_VERSION`, `RUST_VERSION`, `PLUMBER_VERSION`). Bump via `--build-arg`, never edit ad hoc.
+- **Toolchains**: mise manages all toolchains, including Rust (`node`, `pi`, `gh`, `go`, `rust`, `plumber`), installed at pinned versions and exposed through shims. Keep the `PATH` order from the `Containerfile`: mise shims first, then `/home/agent/.local/bin`, then `/home/agent/.cargo/bin`.
 - **Secrets**: never hardcoded, never baked into the image. Podman secret names are `pi_<name_in_lowercase>` (auto-mounted at `/run/secrets/pi_<name>`); env vars are forwarded from the `SECRET_VARS` list in `pi-box`. Use the `read -rsp ... | podman secret create ... -` pattern in docs so values stay out of shell history.
 - **Container user**: uid 1000 (`agent`), matching `--userns=keep-id`. Don't change it without changing the mount strategy.
 - **Mounts**: workspace and persistent dirs use `:Z` (SELinux). Don't mount the host's `~/.pi` or the GPU.

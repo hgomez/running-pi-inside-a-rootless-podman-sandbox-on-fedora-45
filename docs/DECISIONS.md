@@ -24,19 +24,19 @@ Architectural decisions for this repository, with context, alternatives consider
 
 **Context**: a reproducible DevX environment is the whole point; "latest" drifts.
 
-**Decision**: every tool version is pinned in `Containerfile` `ARG`s (`PI_VERSION=1.12.0`, `NODE_VERSION=26.15.1`, `GH_VERSION=2.108.0`, `GO_VERSION=1.27.5`, `PLUMBER_VERSION=0.7.40`), overridable with `--build-arg`.
+**Decision**: every tool version is pinned in `Containerfile` `ARG`s (`PI_VERSION=1.12.0`, `NODE_VERSION=26.15.1`, `GH_VERSION=2.108.0`, `GO_VERSION=1.27.5`, `RUST_VERSION=1.101.0`, `PLUMBER_VERSION=0.7.40`), overridable with `--build-arg`.
 
 **Trade-offs**: updates require a deliberate rebuild, which is the desired behavior.
 
-## 4. mise for most toolchains, rustup for Rust
+## 4. mise for all toolchains, including Rust
 
 **Context**: need precise, reproducible versions for several unrelated tools.
 
-**Decision**: [mise](https://mise.jdx.dev) installs and pins node, pi, gh, go and plumber, exposing shims in `~/.local/share/mise/shims`. Rust is the exception: installed with the official `rustup` script (stable toolchain), and `PATH` is ordered `/home/agent/.cargo/bin` before the mise shims so rustup/cargo always win.
+**Decision**: [mise](https://mise.jdx.dev) installs and pins node, pi, gh, go, Rust and plumber, exposing shims in `~/.local/share/mise/shims`; `PATH` is ordered mise shims first. Rust is installed via `mise use -g rust@${RUST_VERSION}` — mise's Rust backend delegates to rustup internally, so `cargo`/`rustc` semantics (CARGO_HOME, RUSTUP_HOME, rustup toolchains) stay intact while the version is pinned alongside the other tools.
 
-**Alternatives**: mise's Rust backend (rejected: official rustup is the canonical Rust toolchain story and keeps cargo/rustup semantics intact); asdf (one more layer with no advantage here).
+**Alternatives**: the official `rustup` script with `.cargo/bin` ahead of the mise shims in `PATH` (the original approach, replaced to keep a single toolchain manager and a single pinning mechanism); asdf (one more layer with no advantage here).
 
-**Trade-offs**: two toolchain managers instead of one, but each does what it is best at, and the PATH ordering makes precedence explicit and testable.
+**Trade-offs**: Rust version pinning now lives with everything else in the `Containerfile` `ARG`s; the only cost is that `rustup` itself is not separately pinned, which is fine since mise pins the toolchain.
 
 ## 5. Extensions seeded outside `~/.pi` (`/opt/pi-seed`)
 
